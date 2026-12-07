@@ -12,16 +12,20 @@ jobs:
           distribution: 'temurin'
       - name: Unzip source
         run: |
+          ls -la
           unzip -o *.zip -d app-src
-          ls -R app-src/app-src | head -n 50
+          find app-src -maxdepth 3 -name "settings.gradle*" -o -name "build.gradle.kts" | head -n 20
       - name: Build APK
         uses: gradle/actions/setup-gradle@v3
       - name: Run Gradle Build
         run: |
-          cd app-src/app-src
+          PROJECT=$(dirname $(find app-src -name "settings.gradle*" | head -1))
+          echo "Project found at: $PROJECT"
+          ls -la "$PROJECT"
+          cd "$PROJECT"
           gradle assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app-src/app-src/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
