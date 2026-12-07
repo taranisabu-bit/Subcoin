@@ -12,21 +12,16 @@ jobs:
           distribution: 'temurin'
       - name: Unzip source
         run: |
-          ls -la
           unzip -o *.zip -d app-src
-          echo "---FILES---"
-          find app-src | head -n 100
+          ls -R app-src/app-src | head -n 50
       - name: Build APK
+        uses: gradle/actions/setup-gradle@v3
+      - name: Run Gradle Build
         run: |
-          cd app-src
-          GRADLEW=$(find . -name gradlew | head -1)
-          echo "Gradlew at: $GRADLEW"
-          APPDIR=$(dirname "$GRADLEW")
-          cd "$APPDIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          cd app-src/app-src
+          gradle assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app-src/**/app/build/outputs/apk/debug/app-debug.apk
+          path: app-src/app-src/app/build/outputs/apk/debug/app-debug.apk
